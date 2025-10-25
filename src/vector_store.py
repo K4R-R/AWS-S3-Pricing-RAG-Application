@@ -5,7 +5,6 @@ from typing import List, Any
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
-
 class VectorStore:
     "Manages document embeddings in a ChromaDB vector store"
     
@@ -77,7 +76,20 @@ class VectorStore:
             print(f"[ERROR] Error adding documents to vector store: {e}")
             raise
 
-    def retrieve(self, query: str, top_k: int = 10, score_threshold: float = 0.0) -> List[Any]:
+    def clear_collection(self):
+        try:
+            self.client.delete_collection(self.collection_name)
+            print(f"[INFO] Collection '{self.collection_name}' cleared.")
+            # Re-initialize the collection
+            self.collection = self.client.get_or_create_collection(
+                name=self.collection_name,
+                metadata={"description": "Document Embeddings for S3 Pricing"}
+            )
+        except Exception as e:
+            print(f"[ERROR] Error clearing collection: {e}")
+            raise
+    
+    def retrieve(self, query: str, top_k: int = 25, score_threshold: float = 0.0 ) -> List[Any]:
         print(f"[DEBUG] Top K: {top_k}, Score threshold: {score_threshold}")
         
         query_embedding = self.model.encode([query], show_progress_bar=True)[0]
@@ -92,10 +104,6 @@ class VectorStore:
             print('[DEBUG] Results distances:', results['distances'])
             
             if results['documents'] and results['documents'][0]:
-                # documents = results['documents'][0]
-                # metadatas = results['metadatas'][0]
-                # distances = results['distances'][0]
-                # ids = results['ids'][0]
                 documents, metadatas, distances, ids = (results[k][0] for k in ['documents', 'metadatas', 'distances', 'ids'])
                 
                 for i, (doc_id, document, metadata, distance) in enumerate(zip(ids, documents, metadatas, distances)):
@@ -120,3 +128,5 @@ class VectorStore:
         except Exception as e:
             print(f"[ERROR] Error during retrieval: {e}")
             return []
+    
+    

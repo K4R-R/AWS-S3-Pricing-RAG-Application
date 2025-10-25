@@ -2,6 +2,10 @@
 
 This project implements a Retrieval-Augmented Generation (RAG) system for AWS S3 pricing information. It helps users query and understand AWS S3 pricing details through an intelligent question-answering system that combines vector search with natural language processing.
 
+🔗 **Live Demo**: [AWS S3 Pricing Assistant](https://aws-s3-pricing-rag.streamlit.app)
+
+Try out the hosted version of this application to instantly query AWS S3 pricing information without any setup!
+
 ## Features
 
 - Vector-based search for AWS S3 pricing information
